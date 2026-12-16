@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网页开发助手 · WebDev AI</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --sidebar: #161b22;
+      --card: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79b8ff;
+      --user-bg: #1f6feb;
+      --ai-bg: #21262d;
+      --success: #3fb950;
+      --code-bg: #0d1117;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-header p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .quick-actions {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .quick-actions h3 {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .quick-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .quick-btn:hover {
+      background: var(--card);
+      border-color: var(--accent);
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* 主聊天区域 */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chat-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .chat-header h2 {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 900px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .user .avatar {
+      background: var(--user-bg);
+    }
+
+    .ai .avatar {
+      background: linear-gradient(135deg, #238636, #2ea043);
+    }
+
+    .bubble {
+      background: var(--ai-bg);
+      padding: 14px 18px;
+      border-radius: 12px;
+      line-height: 1.6;
+      font-size: 14.5px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .user .bubble {
+      background: var(--user-bg);
+    }
+
+    .bubble p {
+      margin-bottom: 10px;
+    }
+
+    .bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble ul, .bubble ol {
+      margin: 8px 0 8px 20px;
+    }
+
+    .bubble code {
+      background: rgba(110, 118, 129, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 13px;
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #161b22;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-actions button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .code-actions button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #c9d1d9;
+    }
+
+    /* 输入区域 */
+    .input-area {
+      padding: 16px 24px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .input-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px 50px 14px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      min-height: 52px;
+      max-height: 160px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .send-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .send-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .send-btn:disabled {
+      background: var(--border);
+      cursor: not-allowed;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+      .messages {
+        padding: 16px;
+      }
+      .input-area {
+        padding: 12px 16px 20px;
+      }
+    }
+
+    /* 加载动画 */
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 8px 0;
+    }
+
+    .typing span {
+      width: 6px;
+      height: 6px;
+      background: var(--text-secondary);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>💻 网页开发助手</h1>
+      <p>专门帮你写网页 App</p>
+    </div>
+    <div class="quick-actions">
+      <h3>快速开始</h3>
+      <button class="quick-btn" onclick="ask('帮我写一个待办事项App')">📝 待办事项 App</button>
+      <button class="quick-btn" onclick="ask('帮我写一个计算器')">🧮 计算器</button>
+      <button class="quick-btn" onclick="ask('帮我写一个番茄钟计时器')">⏱️ 番茄钟</button>
+      <button class="quick-btn" onclick="ask('帮我写一个简单的记账本')">💰 记账本</button>
+      <button class="quick-btn" onclick="ask('帮我写一个笔记App')">📔 笔记 App</button>
+      <button class="quick-btn" onclick="ask('帮我写一个简单的点击小游戏')">🎮 点击小游戏</button>
+      <button class="quick-btn" onclick="ask('什么是 Flexbox？怎么用？')">❓ Flexbox 是什么</button>
+      <button class="quick-btn" onclick="ask('如何让一个div水平垂直居中？')">🎯 居中布局</button>
+    </div>
+    <div class="sidebar-footer">
+      提示：直接说「帮我写一个XXX」<br>
+      或者问任何网页开发问题
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="chat-header">
+      <h2>网页开发助手</h2>
+      <div class="status">在线 · 随时为你写代码</div>
+    </div>
+
+    <div class="messages" id="messages">
+      <!-- 欢迎消息 -->
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea 
+          id="input" 
+          placeholder="输入你的问题，例如：帮我写一个待办事项App，或者问我什么是CSS Grid..."
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="hint">按 Enter 发送 · Shift + Enter 换行</div>
+    </div>
+  </main>
+
+  <script>
+    // ==================== 知识库 & 代码生成 ====================
+
+    const knowledge = {
+      // 概念解释
+      "flexbox": `**Flexbox（弹性布局）** 是 CSS 最常用的一维布局方式，特别适合做横向或纵向排列。
+
+常用属性：
+- \`display: flex\` — 开启弹性布局
+- \`justify-content\` — 主轴对齐（水平方向）
+- \`align-items\` — 交叉轴对齐（垂直方向）
+- \`flex-direction\` — 排列方向（row / column）
+- \`gap\` — 子元素间距
+
+最常用的居中写法：
+\`\`\`css
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+\`\`\``,
+
+      "grid": `**CSS Grid** 是二维布局系统，适合做整体页面结构。
+
+基本用法：
+\`\`\`css
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr; /* 三等分 */
+  gap: 16px;
+}
+\`\`\`
+
+常用属性：
+- \`grid-template-columns\` / \`grid-template-rows\`
+- \`gap\`
+- \`grid-column\` / \`grid-row\`（控制跨列跨行）`,
+
+      "居中": `让一个元素**水平垂直居中**，推荐这几种方法：
+
+**方法一：Flexbox（最推荐）**
+\`\`\`css
+.parent {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* 或固定高度 */
+}
+\`\`\`
+
+**方法二：Grid**
+\`\`\`css
+.parent {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+}
+\`\`\`
+
+**方法三：绝对定位 + transform**
+\`\`\`css
+.child {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+\`\`\``,
+
+      "响应式": `**响应式设计**核心就是让网页在不同屏幕尺寸下都能正常显示。
+
+最常用手段：
+1. **媒体查询**
+\`\`\`css
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+}
+\`\`\`
+
+2. **相对单位**：\`%\`、\`vw\`、\`rem\`、\`fr\`
+3. **Flex / Grid** 自动换行
+4. **viewport 元标签**（必须加）：
+\`\`\`html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+\`\`\``,
+
+      "盒模型": `**CSS 盒模型**决定了元素最终占据的空间。
+
+标准盒模型：
+\`width + padding + border = 实际占用宽度\`
+
+推荐开启：
+\`\`\`css
+* {
+  box-sizing: border-box;
+}
+\`\`\`
+这样 width 就包含了 padding 和 border，布局更直观。`
+    };
+
+    // 简单 App 模板生成器
+    const appTemplates = {
+      "待办": generateTodoApp,
+      "todo": generateTodoApp,
+      "计算器": generateCalculator,
+      "番茄": generatePomodoro,
+      "计时": generatePomodoro,
+      "记账": generateExpense,
+      "笔记": generateNotes,
+      "游戏": generateClickGame,
+      "点击": generateClickGame
+    };
+
+    function generateTodoApp() {
+      return {
+        title: "待办事项 App",
+        description: "支持添加、完成、删除任务，数据保存在本地。",
+        code: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待办事项</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+    }
+    h1 { font-size: 24px; margin-bottom: 20px; color: #1a1a1a; }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: #4f46e5; }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item.done span { text-decoration: line-through; color: #999; }
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .todo-item span { flex: 1; font-size: 15px; }
+    .delete-btn {
+      background: transparent;
+      color: #ef4444;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .delete-btn:hover { background: #fef2f2; }
+    .empty { text-align: center; color: #999; padding: 40px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 我的待办</h1>
+    <div class="input-row">
+      <input type="text" id="todoInput" placeholder="添加新任务..." />
+      <button onclick="addTodo()">添加</button>
+    </div>
+    <div id="todoList"></div>
+  </div>
+
+  <script>
+    let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+
+    function save() {
+      localStorage.setItem('todos', JSON.stringify(todos));
+      render();
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      todos.push({ id: Date.now(), text, done: false });
+      input.value = '';
+      save();
+    }
+
+    function toggleTodo(id) {
+      todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      save();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      save();
+    }
+
+    function render() {
+      const list = document.getElementById('todoList');
+      if (todos.length === 0) {
+        list.innerHTML = '<div class="empty">暂无任务，添加一个吧～</div>';
+        return;
+      }
+      list.innerHTML = todos.map(t => \`
+        <div class="todo-item \${t.done ? 'done' : ''}">
+          <input type="checkbox" \${t.done ? 'checked' : ''} onchange="toggleTodo(\${t.id})">
+          <span>\${t.text}</span>
+          <button class="delete-btn" onclick="deleteTodo(\${t.id})">删除</button>
+        </div>
+      \`).join('');
+    }
+
+    document.getElementById('todoInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    render();
+  </script>
+</body>
+</html>`
+      };
+    }
+
+    function generateCalculator() {
+      return {
+        title: "计算器",
+        description: "支持加减乘除的简洁计算器。",
+        code: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>计算器</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .calculator {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      width: 320px;
+    }
+    .display {
+      background: #0f3460;
+      color: white;
+      font-size: 36px;
+      text-align: right;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      min-height: 70px;
+      word-break: break-all;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    button {
+      padding: 20px;
+      font-size: 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #0f3460;
+      color: white;
+      transition: 0.15s;
+    }
+    button:hover { background: #1a4a7a; }
+    button.op { background: #e94560; }
+    button.op:hover { background: #ff6b81; }
+    button.eq { background: #00b894; grid-column: span 2; }
+    button.eq:hover { background: #00d2a0; }
+    button.clear { background: #636e72; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button class="op" onclick="append('/')">÷</button>
+      <button class="op" onclick="append('*')">×</button>
+      <button class="op" onclick="append('-')">−</button>
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button class="op" onclick="append('+')">+</button>
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button onclick="append('0')">0</button>
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button onclick="append('.')">.</button>
+      <button class="eq" onclick="calculate()">=</button>
+    </div>
+  </div>
+  <script>
+    let display = document.getElementById('display');
+    let current = '0';
+
+    function update() { display.textContent = current; }
+
+    function append(val) {
+      if (current === '0' && val !== '.') current = val;
+      else current += val;
+      update();
+    }
+
+    function clearDisplay() {
+      current = '0';
+      update();
+    }
+
+    function calculate() {
+      try {
+        current = String(eval(current.replace(/×/g, '*').replace(/÷/g, '/')));
+      } catch {
+        current = '错误';
+      }
+      update();
+    }
+  </script>
+</body>
+</html>`
+      };
+    }
+
+    function generatePomodoro() {
+      return {
+        title: "番茄钟计时器",
+        description: "经典 25 分钟专注 + 5 分钟休息。",
+        code: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+    .timer {
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 48px 56px;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    h1 { font-size: 20px; margin-bottom: 8px; opacity: 0.9; }
+    .time {
+      font-size: 72px;
+      font-weight: 300;
+      letter-spacing: 4px;
+      margin: 20px 0;
+    }
+    .mode {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 28px;
+    }
+    .controls { display: flex; gap: 12px; justify-content: center; }
+    button {
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { transform: scale(1.05); }
+    button.secondary {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="timer">
+    <h1>🍅 番茄钟</h1>
+    <div class="mode" id="mode">专注时间</div>
+    <div class="time" id="time">25:00</div>
+    <div class="controls">
+      <button onclick="toggle()">开始</button>
+      <button class="secondary" onclick="reset()">重置</button>
+    </div>
+  </div>
+  <script>
+    let minutes = 25, seconds = 0, running = false, isWork = true, interval;
+
+    function updateDisplay() {
+      document.getElementById('time').textContent = 
+        String(minutes).padStart(2,'0') + ':' + String(seconds).padStart(2,'0');
+      document.getElementById('mode').textContent = isWork ? '专注时间' : '休息时间';
+    }
+
+    function toggle() {
+      const btn = document.querySelector('button');
+      if (running) {
+        clearInterval(interval);
+        btn.textContent = '开始';
+      } else {
+        interval = setInterval(() => {
+          if (seconds === 0) {
+            if (minutes === 0) {
+              isWork = !isWork;
+              minutes = isWork ? 25 : 5;
+              // 简单提示
+              alert(isWork ? '休息结束，开始专注！' : '专注结束，休息一下吧！');
+            } else {
+              minutes--;
+              seconds = 59;
+            }
+          } else {
+            seconds--;
+          }
+          updateDisplay();
+        }, 1000);
+        btn.textContent = '暂停';
+      }
+      running = !running;
+    }
+
+    function reset() {
+      clearInterval(interval);
+      running = false;
+      isWork = true;
+      minutes = 25;
+      seconds = 0;
+      document.querySelector('button').textContent = '开始';
+      updateDisplay();
+    }
+  </script>
+</body>
+</html>`
+      };
+    }
+
+    function generateExpense() {
+      return {
+        title: "简易记账本",
+        description: "记录收入支出，自动计算结余。",
+        code: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>记账本</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 24px; margin-bottom: 20px; }
+    .balance {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .balance .label { font-size: 14px; opacity: 0.9; }
+    .balance .amount { font-size: 36px; font-weight: 600; margin-top: 4px; }
+    .form {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+      display: grid;
+      gap: 12px;
+    }
+    input, select {
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      background: #0ea5e9;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .list { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .item:last-child { border-bottom: none; }
+    .item .desc { font-weight: 500; }
+    .item .meta { font-size: 13px; color: #64748b; }
+    .income { color: #10b981; }
+    .expense { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💰 记账本</h1>
+    <div class="balance">
+      <div class="label">当前结余</div>
+      <div class="amount" id="balance">¥0.00</div>
+    </div>
+    <div class="form">
+      <input type="text" id="desc" placeholder="说明（如：午餐、工资）">
+      <input type="number" id="amount" placeholder="金额">
+      <select id="type">
+        <option value="expense">支出</option>
+        <option value="income">收入</option>
+      </select>
+      <button onclick="addRecord()">添加记录</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+  <script>
+    let records = JSON.parse(localStorage.getItem('records') || '[]');
+
+    function save() {
+      localStorage.setItem('records', JSON.stringify(records));
+      render();
+    }
+
+    function addRecord() {
+      const desc = document.getElementById('desc').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+      if (!desc || isNaN(amount) || amount <= 0) return alert('请填写完整信息');
+      records.unshift({ id: Date.now(), desc, amount, type, date: new Date().toLocaleDateString() });
+      document.getElementById('desc').value = '';
+      document.getElementById('amount').value = '';
+      save();
+    }
+
+    function render() {
+      let balance = 0;
+      records.forEach(r => balance += r.type === 'income' ? r.amount : -r.amount);
+      document.getElementById('balance').textContent = '¥' + balance.toFixed(2);
+      
+      document.getElementById('list').innerHTML = records.length === 0 
+        ? '<div class="item"><span class="meta">暂无记录</span></div>'
+        : records.map(r => \`
+          <div class="item">
+            <div>
+              <div class="desc">\${r.desc}</div>
+              <div class="meta">\${r.date}</div>
+            </div>
+            <div class="\${r.type}">\${r.type === 'income' ? '+' : '-'}¥\${r.amount.toFixed(2)}</div>
+          </div>
+        \`).join('');
+    }
+    render();
+  </script>
+</body>
+</html>`
+      };
+    }
+
+    function generateNotes() {
+      return {
+        title: "简易笔记",
+        description: "支持新建、编辑、删除笔记，本地保存。",
+        code: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>笔记</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fafafa;
+      height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 280px;
+      background: #fff;
+      border-right: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sidebar-header h2 { font-size: 16px; }
+    .new-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .note-list { flex: 1; overflow-y: auto; }
+    .note-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+    }
+    .note-item:hover, .note-item.active { background: #f0f7ff; }
+    .note-item .title { font-weight: 500; margin-bottom: 4px; }
+    .note-item .preview { font-size: 12px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .editor {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+    }
+    .editor input {
+      font-size: 22px;
+      border: none;
+      outline: none;
+      margin-bottom: 16px;
+      background: transparent;
+      font-weight: 600;
+    }
+    .editor textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 15px;
+      line-height: 1.7;
+      background: transparent;
+    }
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>我的笔记</h2>
+      <button class="new-btn" onclick="newNote()">+ 新建</button>
+    </div>
+    <div class="note-list" id="noteList"></div>
+  </div>
+  <div class="editor" id="editor">
+    <div class="empty-state">选择或新建一篇笔记</div>
+  </div>
+  <script>
+    let notes = JSON.parse(localStorage.getItem('notes') || '[]');
+    let currentId = null;
+
+    function save() {
+      localStorage.setItem('notes', JSON.stringify(notes));
+      renderList();
+    }
+
+    function newNote() {
+      const note = { id: Date.now(), title: '无标题笔记', content: '', updated: Date.now() };
+      notes.unshift(note);
+      currentId = note.id;
+      save();
+      renderEditor();
+    }
+
+    function selectNote(id) {
+      currentId = id;
+      renderList();
+      renderEditor();
+    }
+
+    function updateNote() {
+      const title = document.getElementById('titleInput').value;
+      const content = document.getElementById('contentInput').value;
+      notes = notes.map(n => n.id === currentId ? { ...n, title, content, updated: Date.now() } : n);
+      save();
+    }
+
+    function deleteNote() {
+      if (!confirm('确定删除这篇笔记？')) return;
+      notes = notes.filter(n => n.id !== currentId);
+      currentId = null;
+      save();
+      document.getElementById('editor').innerHTML = '<div class="empty-state">选择或新建一篇笔记</div>';
+    }
+
+    function renderList() {
+      document.getElementById('noteList').innerHTML = notes.map(n => \`
+        <div class="note-item \${n.id === currentId ? 'active' : ''}" onclick="selectNote(\${n.id})">
+          <div class="title">\${n.title || '无标题'}</div>
+          <div class="preview">\${n.content.slice(0, 40) || '空笔记'}</div>
+        </div>
+      \`).join('');
+    }
+
+    function renderEditor() {
+      const note = notes.find(n => n.id === currentId);
+      if (!note) return;
+      document.getElementById('editor').innerHTML = \`
+        <input id="titleInput" value="\${note.title}" placeholder="标题" oninput="updateNote()">
+        <textarea id="contentInput" placeholder="开始记录..." oninput="updateNote()">\${note.content}</textarea>
+        <div style="margin-top:12px">
+          <button onclick="deleteNote()" style="background:#ef4444;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer">删除笔记</button>
+        </div>
+      \`;
+    }
+
+    renderList();
+  </script>
+</body>
+</html>`
+      };
+    }
+
+    function generateClickGame() {
+      return {
+        title: "点击小游戏",
+        description: "看你 10 秒内能点多少下！",
+        code: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>点击挑战</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    h1 { font-size: 28px; }
+    .stats {
+      display: flex;
+      gap: 40px;
+      font-size: 18px;
+    }
+    .stats span { color: #38bdf8; font-weight: 600; }
+    .click-area {
+      width: 220px;
+      height: 220px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+      box-shadow: 0 0 40px rgba(59,130,246,0.4);
+    }
+    .click-area:active { transform: scale(0.92); }
+    .click-area.disabled {
+      background: #334155;
+      cursor: default;
+      box-shadow: none;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    .result {
+      font-size: 20px;
+      color: #4ade80;
+      min-height: 28px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🖱️ 10秒点击挑战</h1>
+  <div class="stats">
+    <div>时间：<span id="time">10</span>s</div>
+    <div>点击：<span id="count">0</span></div>
+  </div>
+  <div class="click-area" id="btn" onclick="handleClick()">开始</div>
+  <div class="result" id="result"></div>
+  <button onclick="reset()" style="display:none" id="restart">再来一次</button>
+
+  <script>
+    let count = 0, timeLeft = 10, running = false, timer;
+
+    function handleClick() {
+      if (!running) {
+        start();
+        return;
+      }
+      count++;
+      document.getElementById('count').textContent = count;
+    }
+
+    function start() {
+      running = true;
+      count = 0;
+      timeLeft = 10;
+      document.getElementById('count').textContent = 0;
+      document.getElementById('time').textContent = 10;
+      document.getElementById('btn').textContent = '点我！';
+      document.getElementById('result').textContent = '';
+      document.getElementById('restart').style.display = 'none';
+
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          running = false;
+          document.getElementById('btn').textContent = '结束';
+          document.getElementById('btn').classList.add('disabled');
+          document.getElementById('result').textContent = \`你一共点击了 \${count} 次！\`;
+          document.getElementById('restart').style.display = 'inline-block';
+        }
+      }, 1000);
+    }
+
+    function reset() {
+      document.getElementById('btn').classList.remove('disabled');
+      document.getElementById('btn').textContent = '开始';
+      document.getElementById('result').textContent = '';
+      document.getElementById('restart').style.display = 'none';
+      document.getElementById('time').textContent = 10;
+      document.getElementById('count').textContent = 0;
+    }
+  </script>
+</body>
+</html>`
+      };
+    }
+
+    // ==================== 核心逻辑 ====================
+
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // 欢迎消息
+    function showWelcome() {
+      addMessage('ai', `你好！我是**网页开发助手** 👨‍💻
+
+我可以帮你：
+1. **写简单的网页 App**（待办、计算器、记账、番茄钟、笔记、小游戏等）
+2. **解释前端概念**（Flexbox、Grid、居中、响应式等）
+3. **回答你开发中的疑问**
+
+直接告诉我你想做什么，例如：
+- 「帮我写一个待办事项App」
+- 「什么是 Flexbox？」
+- 「如何让元素居中？」
+
+左边也有快捷按钮可以点哦～`);
+    }
+
+    function addMessage(role, content) {
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+      
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? '你' : 'AI';
+      
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = formatContent(content);
+      
+      div.appendChild(avatar);
+      div.appendChild(bubble);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      
+      return bubble;
+    }
+
+    function formatContent(text) {
+      // 简单 Markdown 处理
+      let html = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // 代码块
+      html = html.replace(/\`\`\`(\w*)\n([\s\S]*?)\`\`\`/g, (_, lang, code) => {
+        return `<div class="code-block">
+          <div class="code-header">
+            <span>${lang || 'code'}</span>
+            <div class="code-actions">
+              <button onclick="copyCode(this)">复制</button>
+            </div>
+          </div>
+          <pre>${code.trim()}</pre>
+        </div>`;
+      });
+
+      // 行内代码
+      html = html.replace(/\`([^\`]+)\`/g, '<code>$1</code>');
+
+      // 加粗
+      html = html.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+
+      // 换行
+      html = html.replace(/\n/g, '<br>');
+
+      return html;
+    }
+
+    function addCodeMessage(title, description, code) {
+      const div = document.createElement('div');
+      div.className = 'message ai';
+      
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = 'AI';
+      
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      
+      bubble.innerHTML = `
+        <p>好的！这是一个<strong>${title}</strong>。</p>
+        <p>${description}</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>HTML 完整代码</span>
+            <div class="code-actions">
+              <button onclick="copyCode(this)">复制代码</button>
+              <button onclick="previewCode(this)">新窗口预览</button>
+            </div>
+          </div>
+          <pre>${escapeHtml(code)}</pre>
+        </div>
+        <p style="margin-top:12px;color:var(--text-secondary);font-size:13px">
+          提示：复制后保存为 .html 文件，用浏览器打开即可使用。也可以点「新窗口预览」直接看效果。
+        </p>
+      `;
+      
+      div.appendChild(avatar);
+      div.appendChild(bubble);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function copyCode(btn) {
+      const pre = btn.closest('.code-block').querySelector('pre');
+      const text = pre.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => btn.textContent = original, 1500);
+      });
+    }
+
+    function previewCode(btn) {
+      const pre = btn.closest('.code-block').querySelector('pre');
+      const code = pre.textContent;
+      const blob = new Blob([code], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    }
+
+    // 显示正在输入
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'message ai';
+      div.id = 'typing';
+      div.innerHTML = `
+        <div class="avatar">AI</div>
+        <div class="bubble">
+          <div class="typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      `;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typing');
+      if (el) el.remove();
+    }
+
+    // 核心回复逻辑
+    async function getReply(userText) {
+      const text = userText.toLowerCase().trim();
+
+      // 1. 先检查是否要生成 App
+      for (const [keyword, generator] of Object.entries(appTemplates)) {
+        if (text.includes(keyword)) {
+          const app = generator();
+          return { type: 'code', ...app };
+        }
+      }
+
+      // 2. 检查知识库
+      for (const [keyword, answer] of Object.entries(knowledge)) {
+        if (text.includes(keyword)) {
+          return { type: 'text', content: answer };
+        }
+      }
+
+      // 3. 常见问题兜底
+      if (text.includes('你好') || text.includes('嗨') || text.includes('hello')) {
+        return { type: 'text', content: '你好呀！想做什么网页 App？还是有前端问题想问我？' };
+      }
+
+      if (text.includes('你是谁') || text.includes('你能做什么')) {
+        return { 
+          type: 'text', 
+          content: `我是专门帮你写网页的助手。\n\n目前我可以：\n- 写常见简单 App（待办、计算器、番茄钟、记账、笔记、点击游戏）\n- 解释 Flexbox、Grid、居中、响应式、盒模型等概念\n- 回答基础的 HTML/CSS/JS 问题\n\n直接说「帮我写一个XXX」就可以开始～` 
+        };
+      }
+
+      // 4. 默认回复
+      return {
+        type: 'text',
+        content: `我理解你想了解「${userText}」。\n\n目前我比较擅长：\n1. **写简单网页 App**（可以说「帮我写一个待办事项」）\n2. **解释前端基础概念**（Flexbox、居中、Grid、响应式等）\n\n你可以试着换一种问法，或者告诉我你想做什么功能的 App，我来帮你写代码！`
+      };
+    }
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      // 用户消息
+      addMessage('user', text);
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      // 模拟思考
+      showTyping();
+      await new Promise(r => setTimeout(r, 600 + Math.random() * 800));
+      hideTyping();
+
+      const reply = await getReply(text);
+
+      if (reply.type === 'code') {
+        addCodeMessage(reply.title, reply.description, reply.code);
+      } else {
+        addMessage('ai', reply.content);
+      }
+
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+
+    // 快捷提问
+    function ask(text) {
+      inputEl.value = text;
+      sendMessage();
+    }
+
+    // 事件绑定
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + 'px';
+    });
+
+    // 初始化
+    showWelcome();
+    inputEl.focus();
+  </script>
+</body>
+</html>
