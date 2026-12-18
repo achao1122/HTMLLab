@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十分钟临时邮箱</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--line:#283653;--muted:#9aabc7;--accent:#7c9cff;--good:#55d6a3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17264a 0,#0b1020 55%);color:#eef3ff;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:28px 16px}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.brand{font-weight:800;font-size:20px}.pill{border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:8px 0}.sub{color:var(--muted);margin:0 0 24px}
+.panel{background:#141c31eF;border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 18px 60px #0003}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.addressrow{display:flex;gap:10px;margin:10px 0 14px}.address{flex:1;min-width:0;background:#0b1326;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:17px;overflow-wrap:anywhere}
+button{border:0;border-radius:12px;padding:11px 15px;font-weight:700;background:var(--accent);color:#071126;cursor:pointer}button.secondary{background:#243451;color:#e8efff;border:1px solid #344768}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;margin-top:12px}.timer{font-variant-numeric:tabular-nums;color:var(--good);font-weight:800}
+.inboxhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.inboxhead h2{margin:0;font-size:19px}.status{color:var(--muted);font-size:13px}
+.mail{padding:14px 2px;border-top:1px solid var(--line);cursor:pointer}.mail:first-of-type{margin-top:10px}.mail:hover{background:#ffffff08}.mailtop{display:flex;justify-content:space-between;gap:12px}.sender{font-weight:700;overflow-wrap:anywhere}.date{font-size:12px;color:var(--muted);white-space:nowrap}.subject{margin:4px 0;color:#dce6ff}.intro{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;padding:35px 12px;color:var(--muted)}.hidden{display:none!important}#detail{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6ff;background:#0b1326;border-radius:12px;padding:15px;max-height:420px;overflow:auto}
+.notice{font-size:12px;color:var(--muted);margin:18px 4px}.notice a{color:#a9bdff}.toast{min-height:20px;color:var(--good);font-size:13px;margin-top:10px}
+@media(max-width:560px){body{padding:18px 12px}.panel{padding:16px}.addressrow{flex-direction:column}.address{font-size:15px}.top{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<div class="top"><div class="brand">✉️ 快邮 · 10 MIN</div><div class="pill">一次性收件箱</div></div>
+<h1>你的临时邮箱</h1><p class="sub">即开即用，十分钟后自动失效。无需注册。</p>
+<section class="panel">
+ <div class="label">当前邮箱地址</div>
+ <div class="addressrow"><div class="address" id="address">点击“生成临时邮箱”开始</div><button id="copy" class="secondary" disabled>复制</button></div>
+ <div class="actions"><button id="create">生成临时邮箱</button><button id="refresh" class="secondary" disabled>刷新收件箱</button><button id="new" class="secondary" disabled>换一个邮箱</button></div>
+ <div class="meta"><span id="state">等待创建邮箱</span><span>剩余时间 <b class="timer" id="timer">10:00</b></span></div><div class="toast" id="toast" aria-live="polite"></div>
+</section>
+<section class="panel">
+ <div class="inboxhead"><h2>收件箱</h2><span class="status" id="count">0 封邮件</span></div>
+ <div id="messages"><div class="empty">生成邮箱后，收到的邮件会显示在这里。</div></div>
+</section>
+<section class="panel hidden" id="reader"><div class="inboxhead"><h2 id="mailSubject">邮件详情</h2><button class="secondary" id="close">关闭</button></div><p class="status" id="mailFrom"></p><div id="detail"></div></section>
+<p class="notice">邮件服务由 <a href="https://mail.tm/" target="_blank" rel="noopener">Mail.tm</a> 提供。临时邮箱可能被部分网站拒绝，不能保证通过所有平台的验证。请勿用于重要账户、敏感信息或接收私密资料。此页面仅在本设备当前标签页保存邮箱凭证；关闭页面后无法保证恢复。</p>
+</main>
+<script>
+const API='https://api.mail.tm';
+const $=id=>document.getElementById(id);
+let account=null,token=null,address='',expiresAt=0,tick=null,poll=null,seen=new Set(),busy=false;
+const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
+async function req(path,opts={}){const r=await fetch(API+path,{...opts,headers:{...(opts.headers||{}),...(token?{Authorization:'Bearer '+token}:{})}});if(!r.ok){let msg='请求失败 ('+r.status+')';try{const j=await r.json();msg=j.detail||j['hydra:description']||msg}catch{}throw Error(msg)}if(r.status===204)return null;return r.json()}
+function say(s){$('toast').textContent=s}
+function setActive(on){$('copy').disabled=!on;$('refresh').disabled=!on;$('new').disabled=!on;$('create').disabled=on}
+function renderTime(){const left=Math.max(0,Math.ceil((expiresAt-Date.now())/1000));$('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left===0)expire()}
+async function create(){
+ if(busy)return;busy=true;$('create').disabled=true;say('正在申请邮箱…');
+ try{
+  const ds=await fetch(API+'/domains').then(r=>{if(!r.ok)throw Error('暂时无法获取邮箱域名');return r.json()});
+  const domains=(ds['hydra:member']||[]).filter(d=>d.isActive&&!d.isPrivate);
+  if(!domains.length)throw Error('当前没有可用的公开邮箱域名，请稍后重试');
+  let last;
+  for(const d of domains.slice(0,5)){
+   const addr=rand(12)+'@'+d.domain,pass=rand(24);
+   try{await fetch(API+'/accounts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address:addr,password:pass})}).then(async r=>{if(!r.ok)throw Error('邮箱创建失败 ('+r.status+')')});
+    const auth=await fetch(API+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address:addr,password:pass})}).then(async r=>{if(!r.ok)throw Error('登录邮箱失败');return r.json()});
+    account={address:addr,password:pass,id:auth.id,token:auth.token};token=auth.token;address=addr;break;
+   }catch(e){last=e}
+  }
+  if(!account)throw(last||Error('创建失败'));
+  expiresAt=Date.now()+10*60*1000;seen.clear();$('address').textContent=address;$('state').textContent='邮箱已启用 · 自动刷新中';$('messages').innerHTML='<div class="empty">正在等待新邮件…</div>';$('count').textContent='0 封邮件';setActive(true);say('邮箱已创建，可以复制地址使用。');
+  clearInterval(tick);clearInterval(poll);tick=setInterval(renderTime,250);poll=setInterval(loadMessages,8000);renderTime();loadMessages();
+ }catch(e){say(e.message+'。请稍后再试。');}
+ finally{busy=false;$('create').disabled=!!account}
+}
+async function loadMessages(){
+ if(!token||Date.now()>=expiresAt)return;
+ try{const data=await req('/messages');const list=data['hydra:member']||[];$('count').textContent=list.length+' 封邮件';
+  if(!list.length){$('messages').innerHTML='<div class="empty">还没有邮件，页面会自动检查新邮件。</div>';return}
+  $('messages').innerHTML='';
+  list.forEach(m=>{const el=document.createElement('div');el.className='mail';const top=document.createElement('div');top.className='mailtop';const sender=document.createElement('span');sender.className='sender';sender.textContent=(m.from&&m.from.address)||'未知发件人';const date=document.createElement('span');date.className='date';date.textContent=new Date(m.createdAt).toLocaleString();top.append(sender,date);const subject=document.createElement('div');subject.className='subject';subject.textContent=m.subject||'(无主题)';const intro=document.createElement('div');intro.className='intro';intro.textContent=m.intro||'';el.append(top,subject,intro);el.onclick=()=>openMail(m.id);$('messages').append(el);});
+ }catch(e){say('收件箱刷新失败：'+e.message)}
+}
+async function openMail(id){try{const m=await req('/messages/'+encodeURIComponent(id));$('mailSubject').textContent=m.subject||'(无主题)';$('mailFrom').textContent='发件人：'+((m.from&&m.from.address)||'未知')+' · '+new Date(m.createdAt).toLocaleString();let body=m.text||'';if(!body&&m.html){const doc=new DOMParser().parseFromString(Array.isArray(m.html)?m.html.join('\n'):m.html,'text/html');body=doc.body.innerText||doc.body.textContent||''}if(!body)body=m.intro||'（邮件正文为空）';$('detail').textContent=body;$('reader').classList.remove('hidden');$('reader').scrollIntoView({behavior:'smooth',block:'start'});await req('/messages/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/merge-patch+json'},body:JSON.stringify({seen:true})}).catch(()=>{});}catch(e){say('无法打开邮件：'+e.message)}}
+async function expire(){if(!account)return;clearInterval(tick);clearInterval(poll);const old=account;token=null;account=null;address='';setActive(false);$('address').textContent='邮箱已过期，请重新生成';$('state').textContent='已过期';$('timer').textContent='00:00';$('messages').innerHTML='<div class="empty">十分钟已到，邮箱已失效。</div>';$('count').textContent='0 封邮件';$('reader').classList.add('hidden');$('create').disabled=false;say('邮箱已过期。');try{await fetch(API+'/accounts/'+encodeURIComponent(old.id),{method:'DELETE',headers:{Authorization:'Bearer '+(old.token||'')}})}catch{}}
+$('create').onclick=create;$('new').onclick=async()=>{await expire();say('旧邮箱已结束，请生成新邮箱。')};$('refresh').onclick=loadMessages;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(address);say('邮箱地址已复制。')}catch{say('复制失败，请长按邮箱地址复制。')}};$('close').onclick=()=>$('reader').classList.add('hidden');
+</script></body></html>
