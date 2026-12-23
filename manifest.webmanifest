@@ -1,0 +1,12 @@
+{
+  "name": "HTMLlive",
+  "short_name": "HTMLlive",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "description": "离线可用的 HTML 文件管理与预览工具"
+}
