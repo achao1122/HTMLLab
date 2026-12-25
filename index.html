@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5f6f8">
+<title>HTML Lab</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#20242b;--muted:#7b8491;--line:#e8ebef;--blue:#3269dc;--blue-bg:#edf3ff;--red:#c64d4d;--green:#27845b;--shadow:0 8px 28px #202b3b0b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:var(--ink);background:var(--bg)}button,input{font:inherit}button{cursor:pointer;border:0;background:none;color:inherit}.app{height:100dvh;min-height:560px;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.top{height:66px;flex:none;display:flex;align-items:center;padding:0 22px;border-bottom:1px solid var(--line);background:#ffffffed;gap:12px}.logo{font-weight:800;font-size:20px;letter-spacing:-.7px}.logo span{color:var(--blue)}.topnote{color:var(--muted);font-size:12px;margin-left:4px}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;padding:16px;min-height:0;flex:1}
+.sidebar,.workspace{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-height:0}
+.sidebar{display:flex;flex-direction:column;padding:16px 12px}.sidehead{display:flex;align-items:center;justify-content:space-between;padding:0 6px 12px}.sidehead strong{font-size:13px}.project-list{overflow:auto;display:flex;flex-direction:column;gap:4px}.project{display:flex;align-items:center;gap:8px;text-align:left;width:100%;padding:11px 10px;border-radius:10px;color:#515b68;font-size:14px}.project.active{background:var(--blue-bg);color:var(--blue);font-weight:650}.project .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.project small{color:var(--muted);font-size:11px}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 0;color:var(--muted);font-size:11px;line-height:1.6}
+.workspace{display:flex;flex-direction:column;overflow:hidden}.workhead{padding:20px 22px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.worktitle{min-width:0}.worktitle h1{font-size:20px;margin:0 0 5px;letter-spacing:-.4px}.worktitle p{font-size:12px;color:var(--muted);margin:0}.head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.btn{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;white-space:nowrap}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}.btn.danger{color:var(--red)}.btn:active{transform:scale(.98)}.iconbtn{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:#687382;background:#fff;font-size:17px}
+.summary{display:flex;gap:8px;padding:12px 22px;border-bottom:1px solid var(--line);background:#fcfcfd}.stat{font-size:12px;color:var(--muted);padding-right:16px;border-right:1px solid var(--line)}.stat b{color:var(--ink);font-size:13px;margin-right:4px}
+.timeline{overflow:auto;min-height:0;flex:1;padding:16px 22px 28px}.empty{height:100%;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:28px}.empty .symbol{font-size:36px;margin-bottom:12px}.empty h2{color:var(--ink);font-size:17px;margin:0 0 8px}.empty p{font-size:13px;line-height:1.7;max-width:360px;margin:0 0 16px}
+.version{position:relative;padding:0 0 18px 26px;border-left:2px solid #e7ebf1;margin-left:7px}.version:last-child{border-left-color:transparent}.version:before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #aeb9c8}.version.latest:before{border-color:var(--blue);background:var(--blue)}.vcard{border:1px solid var(--line);border-radius:13px;padding:14px 15px;background:#fff}.vtop{display:flex;gap:10px;align-items:flex-start}.vname{font-size:14px;font-weight:700;min-width:0;overflow-wrap:anywhere}.vmeta{font-size:11px;color:var(--muted);margin-top:5px}.vtools{margin-left:auto;display:flex;gap:5px;flex:none}.tiny{font-size:12px;color:var(--muted);padding:5px 7px;border-radius:7px}.tiny:active{background:var(--bg)}.star{color:#d79a26!important}.report{margin-top:12px;background:#f8f9fb;border-radius:9px;padding:11px 12px}.reporthead{font-size:12px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}.reportgrid{display:flex;gap:7px;flex-wrap:wrap}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#fff;color:#66717f;border:1px solid var(--line)}.pill.add{color:var(--green);background:#f0faf5}.pill.del{color:var(--red);background:#fff4f3}.pill.change{color:#a16b16;background:#fff9e9}.reporttext{font-size:12px;line-height:1.65;color:#66717f;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.vfoot{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}.vfoot .btn{font-size:11px;padding:6px 9px}.tag{font-size:10px;color:var(--blue);background:var(--blue-bg);padding:4px 7px;border-radius:5px}
+.overlay{position:fixed;inset:0;background:#11182766;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.show{display:flex}.modal{background:white;width:min(460px,100%);border-radius:16px;padding:20px;box-shadow:0 20px 70px #0003}.modal h3{margin:0 0 14px;font-size:17px}.modal input{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:15px;outline:none}.modal input:focus{border-color:var(--blue)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+.toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#252b34;color:white;padding:10px 15px;border-radius:9px;font-size:12px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+#fileInput{display:none}.preview{position:fixed;inset:0;background:#fff;z-index:8;display:none;flex-direction:column}.preview.show{display:flex}.previewbar{height:54px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);gap:12px}.previewbar b{font-size:14px;flex:1}.preview iframe{border:0;flex:1;width:100%}
+@media(max-width:760px){.app{min-height:0}.top{height:56px;padding:0 14px}.topnote{display:none}.main{display:flex;flex-direction:column;padding:9px;gap:9px}.sidebar{padding:9px;flex:none}.sidehead{padding:0 4px 7px}.project-list{flex-direction:row;overflow-x:auto}.project{width:auto;flex:none;padding:8px 10px}.project small,.sidefoot{display:none}.workspace{flex:1}.workhead{padding:14px}.worktitle h1{font-size:17px}.worktitle p{display:none}.head-actions{gap:5px}.head-actions .btn{padding:8px;font-size:11px}.summary{padding:10px 14px}.timeline{padding:14px}.vtools .tiny{padding:4px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="logo">HTML <span>Lab</span></div><div class="topnote">本地网页项目 · 版本管理</div><div class="topright"><span style="font-size:11px;color:#7b8491">数据仅保存在本设备</span></div></header>
+<main class="main">
+<aside class="sidebar"><div class="sidehead"><strong>我的项目</strong><button class="iconbtn" id="addProject" aria-label="添加项目">＋</button></div><div class="project-list" id="projectList"></div><div class="sidefoot">项目和版本保存在当前 iPad 浏览器中。<br>每条历史记录均可单独导出或删除。</div></aside>
+<section class="workspace"><div class="workhead"><div class="worktitle"><h1 id="projectTitle">选择一个项目</h1><p id="projectSub">导入 HTML 文件，自动生成版本变化报告</p></div><div class="head-actions"><button class="btn" id="renameProject">重命名</button><button class="btn danger" id="deleteProject">删除项目</button><button class="btn primary" id="importBtn">＋ 导入新版本</button><input id="fileInput" type="file" accept=".html,.htm,text/html"></div></div><div class="summary" id="summary"><div class="stat"><b>0</b> 个版本</div><div class="stat"><b>0</b> 次变更</div></div><div class="timeline" id="timeline"></div></section>
+</main></div>
+<div class="overlay" id="modal"><div class="modal"><h3 id="modalTitle">新建项目</h3><input id="modalInput" maxlength="80" placeholder="例如：个人主页 / 记账 App"><div class="hint" id="modalHint"></div><div class="modal-actions"><button class="btn" id="modalCancel">取消</button><button class="btn primary" id="modalOK">确定</button></div></div></div>
+<div class="preview" id="preview"><div class="previewbar"><b id="previewTitle">网页预览</b><button class="btn" id="previewClose">关闭预览</button></div><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const DB='html-lab-v1', STORE='records';
+let state={projects:[],active:null},db=null,modalAction=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}let req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function putRecord(r){if(!db)return Promise.reject(Error('此浏览器不支持本地文件存储'));return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(r);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function getRecord(id){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readonly'),q=t.objectStore(STORE).get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function delRecord(id){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function saveMeta(){try{localStorage.setItem(DB+'-meta',JSON.stringify(state))}catch(e){toast('浏览器存储空间不足，请导出备份')}}
+function loadMeta(){try{let x=JSON.parse(localStorage.getItem(DB+'-meta')||'null');if(x&&Array.isArray(x.projects))state=x}catch(e){}}
+function active(){return state.projects.find(p=>p.id===state.active)}
+function fmt(t){return new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function render(){let p=active();$('projectList').innerHTML=state.projects.map(x=>`<button class="project ${x.id===state.active?'active':''}" data-project="${x.id}"><span>▣</span><span class="pname">${esc(x.name)}</span><small>${x.versions.length}</small></button>`).join('')||'<div style="padding:12px;color:#8993a0;font-size:12px">还没有项目，点 ＋ 创建</div>';
+$('projectList').querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>{state.active=b.dataset.project;saveMeta();render()});
+$('projectTitle').textContent=p?p.name:'欢迎使用 HTML Lab';$('projectSub').textContent=p?'每次导入都会与上一版比较，并生成详细差异说明':'先创建一个项目，再导入你的第一个 HTML 文件';
+$('renameProject').disabled=!p;$('deleteProject').disabled=!p;$('importBtn').disabled=!p;
+if(!p){$('summary').innerHTML='<div class="stat"><b>0</b> 个版本</div>'; $('timeline').innerHTML='<div class="empty"><div class="symbol">⌘</div><h2>从一个项目开始</h2><p>把同一个网页 App 的不同 HTML 文件放进同一个项目。每次导入都会分析与上一版的差异，并参考代码注释说明变更上下文。</p><button class="btn primary" id="emptyAdd">＋ 新建项目</button></div>';$('emptyAdd').onclick=()=>projectDialog();return}
+let count=p.versions.length,changes=p.versions.slice(1).reduce((n,v)=>n+(v.diff?.changed||0)+(v.diff?.added||0)+(v.diff?.removed||0),0);
+$('summary').innerHTML=`<div class="stat"><b>${count}</b> 个版本</div><div class="stat"><b>${Math.max(0,count-1)}</b> 次版本比较</div><div class="stat"><b>${changes}</b> 处变化（累计）</div>`;
+if(!count){$('timeline').innerHTML='<div class="empty"><div class="symbol">＋</div><h2>项目已创建</h2><p>导入第一个 HTML 文件，开始建立版本历史。</p><button class="btn primary" id="firstImport">导入 HTML 文件</button></div>';$('firstImport').onclick=()=>$('fileInput').click();return}
+$('timeline').innerHTML=p.versions.slice().reverse().map((v,i)=>{let d=v.diff||{added:0,removed:0,changed:0,notes:[]},first=p.versions.length-1-i===0;return `<article class="version ${i===0?'latest':''}"><div class="vcard"><div class="vtop"><div style="min-width:0;flex:1"><div class="vname">${esc(v.name)} ${v.favorite?'<span class="star">★</span>':''} ${first?'<span class="tag">最早版本</span>':i===0?'<span class="tag">最新版本</span>':''}</div><div class="vmeta">${fmt(v.time)} · ${formatBytes(v.size)}</div></div><div class="vtools"><button class="tiny" data-act="fav" data-id="${v.id}" title="收藏">${v.favorite?'★':'☆'}</button><button class="tiny" data-act="rename" data-id="${v.id}">改名</button><button class="tiny" data-act="delete" data-id="${v.id}">删除</button></div></div>${first?'<div class="report"><div class="reporthead">初始版本</div><div class="reporttext">这是该项目的第一个版本，之后导入的文件将自动与它比较。</div></div>':`<div class="report"><div class="reporthead"><span>与上一版本相比</span><span style="font-weight:400;color:#8993a0">${esc(v.diff?.mode||'文本比较')}</span></div><div class="reportgrid"><span class="pill add">＋ 新增 ${d.added||0}</span><span class="pill del">－ 删除 ${d.removed||0}</span><span class="pill change">↔ 修改 ${d.changed||0}</span></div><div class="reporttext">${esc((d.notes||[]).slice(0,5).join('\\n')||'未发现明显文本差异。')}${(d.notes||[]).length>5?'\\n…更多细节请查看文件差异。':''}</div></div>`}<div class="vfoot"><button class="btn" data-act="preview" data-id="${v.id}">预览网页</button><button class="btn" data-act="download" data-id="${v.id}">下载此版本</button>${!first?`<button class="btn" data-act="diff" data-id="${v.id}">查看详细差异</button>`:''}</div></div></article>`}).join('');
+$('timeline').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>versionAction(b.dataset.act,b.dataset.id));
+}
+function formatBytes(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'}
+function projectDialog(){showModal('新建项目','','项目用于归类同一个网页 App 的全部历史版本。',name=>{if(!name.trim())return;let p={id:uid(),name:name.trim(),versions:[]};state.projects.push(p);state.active=p.id;saveMeta();render()})}
+function showModal(title,value,hint,fn){$('modalTitle').textContent=title;$('modalInput').value=value;$('modalHint').textContent=hint||'';modalAction=fn;$('modal').classList.add('show');setTimeout(()=>$('modalInput').focus(),80)}
+$('modalCancel').onclick=()=>{$('modal').classList.remove('show');modalAction=null};
+$('modalOK').onclick=()=>{let f=modalAction; $('modal').classList.remove('show');modalAction=null;if(f)f($('modalInput').value)};
+$('modalInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('modalOK').click()});
+$('addProject').onclick=projectDialog;
+$('renameProject').onclick=()=>{let p=active();if(p)showModal('重命名项目',p.name,'修改项目名称不会影响里面的版本。',n=>{if(n.trim()){p.name=n.trim();saveMeta();render()}})};
+$('deleteProject').onclick=()=>{let p=active();if(!p)return;
+showModal('删除项目？','','这会永久删除「'+p.name+'」及其全部历史版本和本地 HTML 文件。请输入“删除项目”确认。',async answer=>{
+if(answer.trim()!=='删除项目'){toast('未删除项目');return}
+try{for(const v of p.versions)await delRecord(v.id);
+state.projects=state.projects.filter(x=>x.id!==p.id);
+state.active=state.projects[0]?.id||null;saveMeta();render();toast('项目及其历史版本已删除');
+}catch(err){console.error(err);toast('删除失败，请稍后重试')}
+});$('modalInput').placeholder='输入 删除项目';
+};
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(!file)return;let p=active();if(!p)return;if(file.size>20*1024*1024){toast('文件超过 20 MB，暂不支持导入');return}try{let content=await file.text();if(!/<html|<!doctype|<body|<head/i.test(content)){if(!confirm('这个文件看起来不像完整 HTML，仍然导入吗？'))return}
+let previous=p.versions.length?await getRecord(p.versions[p.versions.length-1].id):null;let id=uid(),diff=previous?compare(previous.content,content):null;let record={id,projectId:p.id,name:file.name,time:Date.now(),size:file.size,content,diff,favorite:false};await putRecord(record);p.versions.push({id,name:file.name,time:record.time,size:file.size,diff,favorite:false});saveMeta();render();toast(previous?'已导入，变化报告已生成':'首个版本已保存')}catch(err){console.error(err);toast('保存失败：请确认 Safari 允许此网页使用本地存储')}};
+function normalize(s){return s.replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'')}
+function compare(a,b){let A=normalize(a).split('\n'),B=normalize(b).split('\n');let added=0,removed=0,changed=0,notes=[];if(A.length*B.length>1600000){let common=Math.min(A.length,B.length);for(let i=0;i<common;i++)if(A[i]!==B[i])changed++;added=Math.max(0,B.length-A.length);removed=Math.max(0,A.length-B.length);notes.push(`文件共 ${A.length} 行 → ${B.length} 行；检测到约 ${changed} 行内容修改。`);notes.push('文件较大，已使用快速行级比较，统计为近似值。');return{added,removed,changed,notes,mode:'快速行级比较'}}
+let n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Uint32Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+let i=0,j=0,del=0,ins=0,groups=[];while(i<n||j<m){if(i<n&&j<m&&A[i]===B[j]){if(del||ins){groups.push({del,ins});del=ins=0}i++;j++}else if(j<m&&(i===n||dp[i][j+1]>=dp[i+1][j])){ins++;j++}else{del++;i++}}if(del||ins)groups.push({del,ins});
+groups.forEach(g=>{let paired=Math.min(g.del,g.ins);changed+=paired;removed+=g.del-paired;added+=g.ins-paired});
+let shown=groups.slice(0,5);shown.forEach((g,k)=>notes.push(`变更区 ${k+1}：${g.ins?'新增 '+g.ins+' 行':''}${g.ins&&g.del?'，':''}${g.del?'移除 '+g.del+' 行':''}${g.del&&g.ins?'（按修改计 '+Math.min(g.del,g.ins)+' 行）':''}`));
+if(!groups.length)notes.push('与上一版本内容完全相同。');else notes.unshift(`文件行数：${A.length} → ${B.length}；共 ${groups.length} 处连续变更。`);
+return{added,removed,changed,notes,mode:'逐行比较'}}
+async function versionAction(action,id){let p=active(),v=p.versions.find(x=>x.id===id);if(!v)return;if(action==='fav'){v.favorite=!v.favorite;let r=await getRecord(id);r.favorite=v.favorite;await putRecord(r);saveMeta();render();return}
+if(action==='rename'){showModal('重命名版本',v.name,'例如：首次发布 / 增加搜索功能',async n=>{if(n.trim()){v.name=n.trim();let r=await getRecord(id);r.name=v.name;await putRecord(r);saveMeta();render()}});return}
+if(action==='delete'){showModal('删除这条历史记录？','','只删除当前版本及其 HTML 文件，不影响项目中的其他版本。请输入“删除”确认。',async answer=>{if(answer.trim()!=='删除'){toast('未删除');return}try{await delRecord(id);p.versions=p.versions.filter(x=>x.id!==id);saveMeta();render();toast('历史记录已删除')}catch(err){console.error(err);toast('删除失败，请稍后重试')}});$('modalInput').placeholder='输入 删除';return}
+let r=await getRecord(id);if(!r){toast('找不到版本文件，可能浏览器数据已被清理');return}
+if(action==='download'){let blob=new Blob([r.content],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+if(action==='preview'){$('previewTitle').textContent=v.name;$('previewFrame').srcdoc=r.content;$('preview').classList.add('show')}
+if(action==='diff'){let index=p.versions.findIndex(x=>x.id===id);if(index<=0)return;let prev=await getRecord(p.versions[index-1].id);if(!prev)return;showDiff(prev.content,r.content,p.versions[index-1].name,v.name)}
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function findNearbyComment(lines,lineNo){
+  const from=Math.max(0,lineNo-36),to=Math.max(0,lineNo-1);
+  for(let i=to;i>=from;i--){
+    const t=lines[i].trim();
+    if(!t)continue;
+    if(t.startsWith('<!--')||t.startsWith('/*')||t.startsWith('*')||t.startsWith('//')||t.startsWith('#')){
+      let parts=[t],j=i;
+      if(t.includes('-->')||t.includes('*/'))return {line:i+1,text:t};
+      while(j>from&&parts.join(' ').length<360){
+        j--;
+        const q=lines[j].trim();
+        if(!q)continue;
+        if(q.startsWith('<!--')||q.startsWith('/*')||q.startsWith('*')||q.startsWith('//')||q.startsWith('#'))parts.unshift(q);
+        if(q.includes('<!--')||q.includes('/*'))break;
+      }
+      return {line:j+1,text:parts.join(' ').slice(0,360)};
+    }
+    // Stop at a nearby code boundary rather than attributing a distant comment.
+    if(/^[}\]]\s*[,;]?$/.test(t))break;
+  }
+  return null;
+}
+function buildDiffRows(oldText,newText){
+  const A=normalize(oldText).split('\n'),B=normalize(newText).split('\n');
+  if(A.length*B.length>1600000){
+    return {A,B,rows:[],approx:true};
+  }
+  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0,rows=[];
+  while(i<n||j<m){
+    if(i<n&&j<m&&A[i]===B[j]){rows.push({type:'same',oldNo:i+1,newNo:j+1,text:A[i]});i++;j++}
+    else if(j<m&&(i===n||dp[i][j+1]>=dp[i+1][j])){rows.push({type:'add',oldNo:'',newNo:j+1,text:B[j]});j++}
+    else{rows.push({type:'del',oldNo:i+1,newNo:'',text:A[i]});i++}
+  }
+  return {A,B,rows,approx:false};
+}
+function explainChangedAreas(diff,oldName,newName){
+  const rows=diff.rows.filter(r=>r.type!=='same');
+  if(!rows.length)return '<p class="nochange">两个版本的文本内容完全相同。</p>';
+  let blocks=[],cur=[];
+  for(const r of diff.rows){
+    if(r.type==='same'){if(cur.length){blocks.push(cur);cur=[]}}
+    else cur.push(r);
+  }
+  if(cur.length)blocks.push(cur);
+  return blocks.slice(0,30).map((block,index)=>{
+    const adds=block.filter(x=>x.type==='add'),dels=block.filter(x=>x.type==='del');
+    const oldLine=dels[0]?.oldNo||Math.max(1,(adds[0]?.newNo||1)-1);
+    const newLine=adds[0]?.newNo||Math.max(1,(dels[0]?.oldNo||1)-1);
+    const comment=findNearbyComment(diff.B,newLine)||findNearbyComment(diff.A,oldLine);
+    const label=comment?`关联注释（约第 ${comment.line} 行）`:'未找到紧邻的功能注释';
+    const note=comment?escapeHtml(comment.text):'可结合下方代码片段判断；附近没有明确注释，因此不对功能意图作推断。';
+    const preview=(items,cls)=>items.slice(0,8).map(x=>`<div class="code-line ${cls}"><span>${x.oldNo||x.newNo}</span><code>${escapeHtml(x.text)||' '}</code></div>`).join('')+(items.length>8?`<div class="more-lines">另有 ${items.length-8} 行未展开</div>`:'');
+    return `<section class="change-block"><div class="change-title">变更 ${index+1} · ${adds.length?'新增 '+adds.length+' 行':''}${adds.length&&dels.length?'，':''}${dels.length?'删除 '+dels.length+' 行':''}</div><div class="comment-note"><b>${label}</b><div>${note}</div></div>${dels.length?`<div class="code-label removed-label">旧版内容（${oldName}）</div>${preview(dels,'removed-code')}`:''}${adds.length?`<div class="code-label added-label">新版内容（${newName}）</div>${preview(adds,'added-code')}`:''}</section>`;
+  }).join('');
+}
+function showDiff(a,b,an,bn){
+  const result=buildDiffRows(a,b),stats=compare(a,b);
+  const oldLines=normalize(a).split('\n').length,newLines=normalize(b).split('\n').length;
+  let body='';
+  if(result.approx){
+    body=`<p>文件较大，无法生成完整逐行对照。本次使用快速比较：旧版 ${oldLines} 行，新版 ${newLines} 行，约修改 ${stats.changed} 行。</p><p>建议查看导出的两个 HTML 文件进行完整比对。</p>`;
+  }else{
+    body=explainChangedAreas(result,an,bn);
+  }
+  const w=window.open('','_blank');
+  if(!w){alert('浏览器阻止了差异报告窗口，请允许弹出窗口后重试。');return}
+  w.document.write(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>版本差异报告</title>
+  <style>
+  *{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#20242b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+  main{max-width:980px;margin:0 auto;padding:26px 18px 60px}h1{font-size:22px;margin:0 0 8px}.sub{color:#77818f;font-size:12px;line-height:1.7}
+  .stats{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.stat{background:white;border:1px solid #e7ebef;border-radius:10px;padding:10px 14px;font-size:12px}.stat b{font-size:17px;margin-right:5px}
+  .intro,.change-block{background:white;border:1px solid #e7ebef;border-radius:12px;padding:16px;margin:12px 0}.change-title{font-weight:700;margin-bottom:12px}
+  .comment-note{background:#f4f7fc;border-left:3px solid #7393d7;padding:10px 12px;border-radius:5px;font-size:12px;line-height:1.7;margin-bottom:12px;color:#566273}
+  .code-label{font-size:11px;font-weight:700;margin:12px 0 5px}.removed-label{color:#b34b4b}.added-label{color:#218457}
+  .code-line{display:flex;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 7px;border-radius:4px}
+  .code-line span{width:38px;flex:none;color:#8b95a2}.removed-code{background:#fff1f0}.added-code{background:#effaf4}
+  .more-lines{font-size:11px;color:#7b8491;padding:6px}.nochange{color:#27845b}
+  @media(max-width:600px){main{padding:18px 12px}.intro,.change-block{padding:12px}}
+  </style><main><h1>版本差异报告</h1><div class="sub">旧版：${escapeHtml(an)}<br>新版：${escapeHtml(bn)}<br>比较方式：${escapeHtml(stats.mode||'逐行比较')} · 代码注释仅作为上下文参考，不代表自动确认功能意图。</div>
+  <div class="stats"><div class="stat"><b>${stats.added}</b>新增行</div><div class="stat"><b>${stats.removed}</b>删除行</div><div class="stat"><b>${stats.changed}</b>修改行</div><div class="stat"><b>${oldLines} → ${newLines}</b>文件行数</div></div>
+  <section class="intro"><b>变更说明</b><p>以下按连续变更区域展示旧版与新版代码。系统会尝试查找变更位置附近的 HTML、CSS、JavaScript 注释，帮助识别相关模块；如果没有注释或注释距离较远，将明确标记为未找到，不会臆测功能。</p></section>${body}</main></html>`);
+  w.document.close();
+}
+$('previewClose').onclick=()=>{$('preview').classList.remove('show');$('previewFrame').srcdoc=''};
+$('timeline').addEventListener('click',()=>{});
+async function init(){loadMeta();try{db=await openDB()}catch(e){console.error(e);toast('本地数据库无法启动，请使用 Safari 打开此文件')}if(!state.projects.length){state.projects=[{id:uid(),name:'我的第一个项目',versions:[]}];state.active=state.projects[0].id;saveMeta()}else if(!active())state.active=state.projects[0]?.id||null;render()}
+init();
+})();
+</script>
+</body></html>
